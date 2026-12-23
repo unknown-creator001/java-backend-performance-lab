@@ -39,26 +39,12 @@ class Reports {
         return new Report("slow",1+customers.size(),result);
     }
     Report fast(){
-        // The database performs a join + aggregation in ONE statement; the response has equivalent data.
-        var rows=jdbc.query("""
-            select c.id,c.name,coalesce(sum(p.amount),0) as total
-            from (select id,name from customer order by id limit 50) c
-            left join purchase p on p.customer_id=c.id
-            group by c.id,c.name order by c.id
-            """,(rs,n)->new CustomerTotal(rs.getInt(1),rs.getString(2),rs.getBigDecimal(3)));
-        return new Report("fast",1,rows);
+        // TODO: Replace 51 queries with a single aggregate join that preserves the result.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 
     Map<String,Object> boundedWait(int millis){
-        if(millis<0||millis>500)throw ApiException.bad("millis must be 0..500");
-        if(!permits.tryAcquire()){
-            metrics.counter("lab.wait.rejected").increment();
-            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,"Experiment concurrency limit reached");
-        }
-        try {
-            // Simulate blocking I/O while holding a finite connection-pool resource.
-            jdbc.query("select pg_sleep(?)",rs->{},millis/1000.0);
-            return Map.of("waitMillis",millis,"status","completed");
-        }finally{permits.release();}
+        // TODO: Use the semaphore to bound concurrent operations and return 429 on rejection; always release acquired permits.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 }

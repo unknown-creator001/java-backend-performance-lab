@@ -2,6 +2,10 @@
 
 Measure a deliberately inefficient read path against an optimized one, observe JVM and connection-pool metrics, and investigate bounded contention with repeatable load and JFR.
 
+## Starter branch
+
+Implement the TODOs before consulting the reference. Tests intentionally fail until complete.
+
 ## Learning workflow
 
 Use **starter** to implement the commented TODOs independently. **main** is the full reference. Read LEARNING.md and practice each milestone before looking at the solution. The supplied tests compile in starter but intentionally fail until implementation.
