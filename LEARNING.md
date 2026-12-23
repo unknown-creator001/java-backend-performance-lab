@@ -1,0 +1,9 @@
+# Performance investigation guide
+1. Predict N+1 query count; implement fast() with aggregate SQL. Verify exact output equality before measuring performance.
+2. Start PostgreSQL and the API. Warm both endpoints once. Run load.py with identical request counts/workers multiple times. Record p50/p95/p99, successful requests/sec, error count; don't compare a cold run with a warm run.
+3. Inspect Hikari metrics via /actuator/metrics/hikaricp.connections.active and pending. Run bounded-wait at 4 and 16 workers. Explain why more threads do not create more DB capacity.
+4. For Prometheus/Grafana, start the API with SERVER_ADDRESS=0.0.0.0 on a trusted isolated local machine so the container can scrape it. The defaults bind to loopback. Start dashboards; query rate(http_server_requests_seconds_count[1m]), histogram_quantile(0.95,sum by (le,uri)(rate(http_server_requests_seconds_bucket[1m]))), jvm_memory_used_bytes, hikaricp_connections_active. Grafana local admin password learning_only. Tear down afterward.
+5. Capture JFR: in a second terminal run jcmd -l then jcmd PID JFR.start name=lab duration=30s filename=target/lab.jfr while load runs. Open in JDK Mission Control, compare CPU samples, allocation, blocked threads and GC pauses. Use jcmd PID Thread.print to capture thread state. Never infer a memory leak from a single heap reading.
+6. Investigate query plans with psql EXPLAIN (ANALYZE, BUFFERS). Compare index usage and sequential scan. Change data distribution; verify again.
+7. Stretch: add distributed tracing with an OpenTelemetry collector, compare cold/warm cache, test pool saturation with timeouts and conduct an incident postmortem; never deliberately exhaust shared infrastructure.
+Exit criteria: distinguish latency/throughput/concurrency, demonstrate equivalent optimized output, interpret metrics, and propose evidence-based remediation.
